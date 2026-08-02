@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>Naeki Rewards</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0c0a">
+  <meta name="description" content="สมัครสมาชิก สะสมแต้ม และแลกรางวัลกับ Naeki Rewards">
+  <script charset="utf-8" src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+  <style>
+    :root {
+      --bg: #0d0c0a; --surface: #17140f; --surface-2: #211c13; --gold: #d8ad54;
+      --gold-light: #f3d58d; --text: #fffaf0; --muted: #aaa296; --line: #393124;
+      --danger: #f0837f; --ok: #78c79b; --shadow: 0 18px 55px rgba(0,0,0,.28);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); color-scheme: dark; }
+    body { margin: 0; min-height: 100vh; color: var(--text); background:
+      radial-gradient(circle at 100% 0, rgba(216,173,84,.13), transparent 32rem), var(--bg);
+      font-family: "Noto Sans Thai", "Leelawadee UI", system-ui, sans-serif; line-height: 1.5; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(100%, 720px); margin: 0 auto; padding: max(18px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom)); }
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .mark { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid var(--gold); border-radius: 14px; color: var(--gold); font: 700 21px Georgia, serif; }
+    .brand-name { font-weight: 800; letter-spacing: .02em; }
+    .eyebrow { color: var(--gold); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .profile { width: 40px; height: 40px; object-fit: cover; border-radius: 50%; border: 1px solid var(--line); }
+    .card { background: linear-gradient(150deg, rgba(35,30,21,.96), rgba(20,18,14,.98)); border: 1px solid var(--line); border-radius: 22px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .hero { overflow: hidden; position: relative; padding: 24px; }
+    .hero::after { content: "N"; position: absolute; right: -8px; bottom: -46px; color: rgba(216,173,84,.06); font: 700 160px Georgia, serif; pointer-events: none; }
+    .points { margin: 8px 0 0; color: var(--gold-light); font-size: clamp(48px, 14vw, 72px); font-weight: 850; line-height: 1; letter-spacing: -.05em; }
+    .points small { color: var(--muted); font-size: 18px; letter-spacing: 0; }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 8px; font-size: 28px; line-height: 1.25; }
+    h2 { margin-bottom: 14px; font-size: 20px; }
+    h3 { margin-bottom: 5px; font-size: 16px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 13px; }
+    .gold { color: var(--gold-light); }
+    .progress { height: 9px; margin: 18px 0 8px; overflow: hidden; background: #0c0b09; border-radius: 99px; border: 1px solid #30281c; }
+    .progress > span { display: block; height: 100%; background: linear-gradient(90deg, #a77b27, #f2d083); border-radius: inherit; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .stat { background: rgba(255,255,255,.025); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    .stat b { display: block; margin-top: 4px; font-size: 20px; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 25px 2px 11px; }
+    .section-head h2 { margin: 0; }
+    .reward { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .reward + .reward, .list-item + .list-item { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 14px; }
+    .pill { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 9px; font-size: 12px; font-weight: 700; background: rgba(216,173,84,.12); color: var(--gold-light); border: 1px solid rgba(216,173,84,.25); }
+    .pill.pending { color: #f0ca71; } .pill.approved { color: var(--ok); border-color: rgba(120,199,155,.25); background: rgba(120,199,155,.08); }
+    .pill.rejected, .pill.expire { color: var(--danger); border-color: rgba(240,131,127,.25); background: rgba(240,131,127,.08); }
+    .btn { min-height: 48px; border: 0; border-radius: 14px; padding: 11px 17px; background: linear-gradient(135deg, #f0d184, #b78329); color: #171008; font-weight: 800; transition: transform .15s, opacity .15s; }
+    .btn:active { transform: scale(.98); }
+    .btn:disabled { opacity: .42; cursor: not-allowed; }
+    .btn.secondary { color: var(--gold-light); border: 1px solid var(--line); background: transparent; }
+    .btn.danger { color: #ffd7d5; border: 1px solid rgba(240,131,127,.3); background: rgba(240,131,127,.08); }
+    .btn.small-btn { min-height: 38px; padding: 7px 11px; border-radius: 11px; font-size: 13px; }
+    .btn.full { width: 100%; }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    label { display: block; margin-bottom: 15px; color: var(--muted); font-size: 13px; font-weight: 650; }
+    input, textarea { width: 100%; margin-top: 7px; padding: 13px 14px; color: var(--text); background: #0e0d0a; border: 1px solid var(--line); border-radius: 13px; outline: none; font-size: 16px; }
+    input:focus, textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(216,173,84,.10); }
+    textarea { min-height: 92px; resize: vertical; }
+    .consent { display: flex; align-items: flex-start; gap: 9px; font-weight: 500; }
+    .consent input { width: 19px; height: 19px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--gold); }
+    .search-row { display: grid; grid-template-columns: 1fr auto; gap: 9px; align-items: end; }
+    .search-row label { margin: 0; }
+    .empty { padding: 28px 12px; text-align: center; color: var(--muted); }
+    .toast { position: fixed; z-index: 50; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); width: min(calc(100% - 32px), 520px); transform: translate(-50%, 24px); opacity: 0; pointer-events: none; padding: 13px 15px; border: 1px solid var(--line); border-radius: 14px; background: #262016; color: var(--text); box-shadow: var(--shadow); transition: .25s; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .toast.error { border-color: rgba(240,131,127,.5); }
+    .loading { min-height: 70vh; display: grid; place-items: center; text-align: center; color: var(--muted); }
+    .spinner { width: 38px; height: 38px; margin: 0 auto 12px; border: 3px solid var(--line); border-top-color: var(--gold); border-radius: 50%; animation: spin .8s linear infinite; }
+    .divider { height: 1px; background: var(--line); margin: 18px 0; }
+    .summary { padding: 14px; border-radius: 15px; background: #0f0e0b; border: 1px dashed #50432c; }
+    .summary-row { display: flex; justify-content: space-between; gap: 16px; margin: 6px 0; }
+    .mono { font-family: ui-monospace, Consolas, monospace; word-break: break-all; font-size: 12px; }
+    .admin-tag { color: var(--gold); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (min-width: 700px) { .shell { padding-top: 30px; } .card { padding: 24px; } }
+    @media (max-width: 390px) { .grid { grid-template-columns: 1fr; } .reward { align-items: flex-start; } }
+    @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div id="app" class="loading"><div><div class="spinner"></div><div>กำลังเชื่อมต่อ LINE…</div></div></div>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ==========================================================================
+       ตั้งค่า 2 ค่านี้ให้ตรงกับของจริงเสมอ ถ้ามีการเปลี่ยนแปลงในอนาคต:
+       ========================================================================== */
+    const LIFF_ID = '2010937488-Efh9C6ta';
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzML2O4kvVybSr5q44YDb0sBSPICfXhGnJ85Hp7RlpktsezIm99RvXeOWnwPaqV6Ik/exec';
+    const FALLBACK_APP_NAME = 'Naeki Rewards';
+    /* ========================================================================== */
+
+    const PAGE = new URLSearchParams(location.search).get('page') === 'admin' ? 'admin' : 'home';
+    const appEl = document.getElementById('app');
+    const toastEl = document.getElementById('toast');
+    const state = { token: '', data: null, selectedMember: null, busy: false };
+
+    const esc = (value) => String(value == null ? '' : value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    const money = (value) => new Intl.NumberFormat('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value || 0));
+    const dateTime = (value) => value ? new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value)) : '-';
+    const uid = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+    const statusThai = value => ({PENDING:'รออนุมัติ',APPROVED:'อนุมัติแล้ว',REJECTED:'ไม่อนุมัติ'}[value] || value);
+    const typeThai = value => ({EARN:'ได้รับแต้ม',REDEEM:'แลกรางวัล',EXPIRE:'แต้มหมดอายุ',ADJUST:'ปรับแต้ม'}[value] || value);
+
+    // เรียก Apps Script ผ่าน fetch() แทน google.script.run
+    // ใช้ Content-Type: text/plain เพื่อเลี่ยงปัญหา CORS preflight (Apps Script รองรับไม่ได้)
+    function server(name, ...args) {
+      return fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: name, args })
+      })
+        .then(res => res.json())
+        .then(json => {
+          if (!json.ok) throw new Error(json.error || 'เกิดข้อผิดพลาด');
+          return json.result;
+        });
+    }
+
+    function toast(message, error = false) {
+      toastEl.textContent = message;
+      toastEl.className = 'toast show' + (error ? ' error' : '');
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => toastEl.className = 'toast', 3200);
+    }
+
+    function header(profile, appName, admin = false) {
+      return `<header class="topbar"><div class="brand"><div class="mark">N</div><div><div class="brand-name">${esc(appName || FALLBACK_APP_NAME)}</div><div class="eyebrow">${admin ? 'ADMIN CONSOLE' : 'REWARDS MEMBER'}</div></div></div>${profile && profile.pictureUrl ? `<img class="profile" src="${esc(profile.pictureUrl)}" alt="โปรไฟล์ LINE">` : ''}</header>`;
+    }
+
+    async function init() {
+      try {
+        if (!LIFF_ID) throw new Error('ยังไม่ได้ตั้งค่า LIFF_ID');
+        await liff.init({ liffId: LIFF_ID });
+        if (!liff.isLoggedIn()) {
+          liff.login({ redirectUri: window.location.href });
+          return;
+        }
+        state.token = liff.getAccessToken();
+        if (!state.token) throw new Error('ไม่พบสิทธิ์ LINE กรุณาเปิดผ่าน LIFF อีกครั้ง');
+        await refresh();
+      } catch (error) {
+        renderFatal(error.message || String(error));
+      }
+    }
+
+    async function refresh() {
+      appEl.className = 'loading';
+      appEl.innerHTML = '<div><div class="spinner"></div><div>กำลังโหลดข้อมูล…</div></div>';
+      try {
+        state.data = await server(PAGE === 'admin' ? 'getAdminBootstrap' : 'getCustomerBootstrap', state.token);
+        PAGE === 'admin' ? renderAdmin() : renderCustomer();
+      } catch (error) { renderFatal(error.message); }
+    }
+
+    function renderFatal(message) {
+      appEl.className = '';
+      appEl.innerHTML = `${header(null, FALLBACK_APP_NAME)}<section class="card"><p class="eyebrow">เชื่อมต่อไม่สำเร็จ</p><h1>กรุณาลองอีกครั้ง</h1><p class="muted">${esc(message)}</p><button class="btn full" id="retry">โหลดใหม่</button></section>`;
+      document.getElementById('retry').onclick = () => location.reload();
+    }
+
+    function renderCustomer() {
+      appEl.className = '';
+      const d = state.data;
+      if (!d.registered) return renderRegistration(d);
+      const m = d.member, step = d.app.pointStepBaht;
+      const progress = Math.min(100, (m.carryBaht / step) * 100);
+      appEl.innerHTML = `${header(d.profile, d.app.appName)}
+        <section class="card hero"><p class="eyebrow">แต้มคงเหลือ</p><h1>สวัสดี ${esc(m.name)}</h1><div class="points">${money(m.currentPoints)} <small>แต้ม</small></div><div class="progress"><span style="width:${progress}%"></span></div><p class="muted small">สะสมอีก ${money(Math.max(0, step - m.carryBaht))} บาท รับเพิ่ม 1 แต้ม</p></section>
+        <div class="grid"><div class="stat"><span class="muted small">ยอดสะสมต่อ</span><b>${money(m.carryBaht)} บาท</b></div><div class="stat"><span class="muted small">สมาชิก</span><b>${esc(m.name)}</b></div></div>
+        <div class="section-head"><h2>ของรางวัล</h2><span class="muted small">${money(step)} บาท = 1 แต้ม</span></div>
+        <section class="card">${renderRewards(d.rewards, m.currentPoints)}</section>
+        <div class="section-head"><h2>คำขอแลกรางวัล</h2></div><section class="card">${renderRedemptions(d.redemptions)}</section>
+        <div class="section-head"><h2>ประวัติแต้ม</h2></div><section class="card">${renderLedger(d.ledger)}</section>
+        <p class="muted small" style="text-align:center;margin-top:22px">แต้มที่ได้รับแต่ละครั้งมีอายุ ${money(d.app.pointValidYears)} ปี</p>`;
+      appEl.querySelectorAll('[data-reward]').forEach(button => button.onclick = () => requestReward(decodeURIComponent(button.dataset.reward), button.dataset.name, Number(button.dataset.points)));
+    }
+
+    function renderRegistration(d) {
+      appEl.innerHTML = `${header(d.profile, d.app.appName)}<section class="card"><p class="eyebrow">สมัครสมาชิก</p><h1>เริ่มสะสมแต้มกับ Naeki</h1><p class="muted">กรอกข้อมูลครั้งเดียว ระบบจะผูกสมาชิกกับบัญชี LINE นี้</p><form id="registerForm">
+        <label>ชื่อ<input id="regName" maxlength="100" autocomplete="name" required></label>
+        <label>เบอร์โทร<input id="regPhone" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="08x-xxx-xxxx" required></label>
+        <label>ที่อยู่<textarea id="regAddress" maxlength="500" autocomplete="street-address" required></textarea></label>
+        <label class="consent"><input id="regConsent" type="checkbox" required><span>ยินยอมให้ Naeki จัดเก็บชื่อ เบอร์โทร ที่อยู่ และ LINE User ID เพื่อบริหารสมาชิก แต้ม และสิทธิประโยชน์</span></label>
+        <button class="btn full" type="submit">สมัครสมาชิก</button></form></section>`;
+      document.getElementById('regName').value = d.profile.displayName || '';
+      document.getElementById('registerForm').onsubmit = register;
+    }
+
+    function renderRewards(rewards, balance) {
+      if (!rewards.length) return '<div class="empty">ยังไม่มีของรางวัลในขณะนี้</div>';
+      return rewards.map(r => `<article class="reward"><div><h3>${esc(r.name)}</h3><p class="muted small">${esc(r.description)}</p><span class="pill">${money(r.points)} แต้ม</span></div><button class="btn small-btn" data-reward="${encodeURIComponent(r.rewardId)}" data-name="${esc(r.name)}" data-points="${r.points}" ${balance < r.points ? 'disabled' : ''}>ขอแลก</button></article>`).join('');
+    }
+
+    function renderRedemptions(items) {
+      if (!items.length) return '<div class="empty">ยังไม่มีคำขอแลกรางวัล</div>';
+      return items.map(item => `<div class="list-item"><div class="reward"><div><h3>${esc(item.rewardName)}</h3><div class="muted small">${dateTime(item.requestedAt)} · ${money(item.points)} แต้ม</div></div><span class="pill ${item.status.toLowerCase()}">${statusThai(item.status)}</span></div></div>`).join('');
+    }
+
+    function renderLedger(items) {
+      if (!items.length) return '<div class="empty">ยังไม่มีประวัติแต้ม</div>';
+      return items.map(item => `<div class="list-item reward"><div><h3>${esc(typeThai(item.type))}</h3><div class="muted small">${dateTime(item.createdAt)}${item.note ? ' · ' + esc(item.note) : ''}</div></div><strong class="${item.pointsDelta >= 0 ? 'gold' : ''}">${item.pointsDelta > 0 ? '+' : ''}${money(item.pointsDelta)}</strong></div>`).join('');
+    }
+
+    async function register(event) {
+      event.preventDefault();
+      if (state.busy) return;
+      state.busy = true;
+      const button = event.currentTarget.querySelector('button'); button.disabled = true; button.textContent = 'กำลังสมัคร…';
+      try {
+        state.data = await server('registerMember', state.token, { name: document.getElementById('regName').value, phone: document.getElementById('regPhone').value, address: document.getElementById('regAddress').value, consent: document.getElementById('regConsent').checked });
+        toast('สมัครสมาชิกสำเร็จ'); renderCustomer();
+      } catch (error) { toast(error.message, true); button.disabled = false; button.textContent = 'สมัครสมาชิก'; }
+      finally { state.busy = false; }
+    }
+
+    async function requestReward(rewardId, name, points) {
+      if (state.busy || !confirm(`ยืนยันขอแลก ${name} จำนวน ${money(points)} แต้ม?`)) return;
+      state.busy = true;
+      try { await server('createRedemptionRequest', state.token, rewardId, uid()); toast('ส่งคำขอแล้ว รอแอดมินอนุมัติ'); await refresh(); }
+      catch (error) { toast(error.message, true); }
+      finally { state.busy = false; }
+    }
+
+    function renderAdmin() {
+      appEl.className = '';
+      const d = state.data;
+      if (!d.authorized) {
+        appEl.innerHTML = `${header(d.profile, d.app.appName, true)}<section class="card"><p class="eyebrow">ยังไม่มีสิทธิ์</p><h1>บัญชีนี้ไม่ใช่แอดมิน</h1><p class="muted">คัดลอกรหัสด้านล่างไปใส่ในชีต <b>Admins</b> แล้วตั้ง active เป็น TRUE</p><div class="summary mono" id="adminId">${esc(d.profile.userId)}</div><button class="btn secondary full" style="margin-top:12px" id="copyId">คัดลอกรหัส LINE User ID</button></section>`;
+        document.getElementById('copyId').onclick = async () => { try { await navigator.clipboard.writeText(d.profile.userId); toast('คัดลอกรหัสแล้ว'); } catch (_) { toast('กรุณากดค้างที่รหัสเพื่อคัดลอก', true); } };
+        return;
+      }
+      appEl.innerHTML = `${header(d.profile, d.app.appName, true)}
+        <section class="card"><p class="admin-tag">เพิ่มยอดและแต้ม</p><h1>ค้นหาสมาชิก</h1><div class="search-row"><label>เบอร์โทร<input id="searchPhone" type="tel" inputmode="tel" placeholder="08x-xxx-xxxx"></label><button class="btn" id="searchBtn">ค้นหา</button></div><div id="memberResult"></div></section>
+        <div class="section-head"><h2>รออนุมัติแลกรางวัล</h2><span class="pill pending">${d.pending.length} รายการ</span></div><section class="card" id="pendingList">${renderPending(d.pending)}</section>`;
+      document.getElementById('searchBtn').onclick = searchMember;
+      document.getElementById('searchPhone').addEventListener('keydown', e => { if (e.key === 'Enter') searchMember(); });
+      bindReviewButtons();
+    }
+
+    function renderPending(items) {
+      if (!items.length) return '<div class="empty">ไม่มีคำขอที่รออนุมัติ</div>';
+      return items.map(item => `<article class="list-item"><div class="reward"><div><h3>${esc(item.rewardName)}</h3><div class="muted small">${esc(item.memberName)} · ${esc(item.phone)}<br>${money(item.points)} แต้ม · ${dateTime(item.requestedAt)}</div></div><div class="actions"><button class="btn small-btn" data-review="APPROVE" data-id="${encodeURIComponent(item.redemptionId)}">อนุมัติ</button><button class="btn danger small-btn" data-review="REJECT" data-id="${encodeURIComponent(item.redemptionId)}">ปฏิเสธ</button></div></div></article>`).join('');
+    }
+
+    function bindReviewButtons() {
+      appEl.querySelectorAll('[data-review]').forEach(button => button.onclick = () => reviewRequest(decodeURIComponent(button.dataset.id), button.dataset.review));
+    }
+
+    async function searchMember() {
+      const phone = document.getElementById('searchPhone').value;
+      const target = document.getElementById('memberResult');
+      target.innerHTML = '<div class="divider"></div><div class="empty"><div class="spinner"></div>กำลังค้นหา…</div>';
+      try {
+        const result = await server('searchMemberByPhone', state.token, phone);
+        state.selectedMember = result.found ? result.member : null;
+        if (!result.found) { target.innerHTML = '<div class="divider"></div><div class="empty">ไม่พบสมาชิกจากเบอร์นี้</div>'; return; }
+        const m = result.member;
+        target.innerHTML = `<div class="divider"></div><h2>${esc(m.name)}</h2><div class="grid"><div class="stat"><span class="muted small">แต้มคงเหลือ</span><b>${money(m.currentPoints)}</b></div><div class="stat"><span class="muted small">ยอดสะสมต่อ</span><b>${money(m.carryBaht)} บาท</b></div></div><p class="muted small" style="margin:12px 2px">${esc(m.phone)} · ${esc(m.address)}</p><label>ยอดค่าสินค้าสุทธิ<input id="purchaseAmount" type="number" inputmode="decimal" min="0.01" max="10000000" step="0.01" placeholder="0.00"></label><div id="purchasePreview" class="summary"><div class="muted small">กรอกยอดเพื่อดูแต้มที่จะได้รับ</div></div><button class="btn full" id="approvePurchase" style="margin-top:12px" disabled>ยืนยันรับเงินและเพิ่มแต้ม</button>`;
+        document.getElementById('purchaseAmount').oninput = updatePurchasePreview;
+        document.getElementById('approvePurchase').onclick = submitPurchase;
+      } catch (error) { target.innerHTML = `<div class="divider"></div><div class="empty">${esc(error.message)}</div>`; }
+    }
+
+    function updatePurchasePreview() {
+      const amount = Number(document.getElementById('purchaseAmount').value);
+      const m = state.selectedMember, step = state.data.app.pointStepBaht;
+      const button = document.getElementById('approvePurchase');
+      if (!m || !Number.isFinite(amount) || amount <= 0) { document.getElementById('purchasePreview').innerHTML = '<div class="muted small">กรอกยอดเพื่อดูแต้มที่จะได้รับ</div>'; button.disabled = true; return; }
+      const total = Math.round((m.carryBaht + amount) * 100) / 100;
+      const points = Math.floor((total + 1e-9) / step);
+      const carry = Math.round((total - points * step) * 100) / 100;
+      document.getElementById('purchasePreview').innerHTML = `<div class="summary-row"><span class="muted">ยอดรวมสะสม</span><b>${money(total)} บาท</b></div><div class="summary-row"><span class="muted">ได้รับ</span><b class="gold">${money(points)} แต้ม</b></div><div class="summary-row"><span class="muted">สะสมต่อ</span><b>${money(carry)} บาท</b></div>`;
+      button.disabled = false;
+    }
+
+    async function submitPurchase() {
+      if (state.busy || !state.selectedMember) return;
+      const amount = Number(document.getElementById('purchaseAmount').value);
+      if (!confirm(`ยืนยันยอดค่าสินค้า ${money(amount)} บาท สำหรับ ${state.selectedMember.name}?`)) return;
+      state.busy = true;
+      const button = document.getElementById('approvePurchase'); button.disabled = true; button.textContent = 'กำลังบันทึก…';
+      try {
+        const result = await server('approvePurchase', state.token, { phone: state.selectedMember.phone, amount, requestId: uid() });
+        state.selectedMember = result.member;
+        toast(result.duplicate ? 'รายการนี้ถูกบันทึกแล้ว' : `เพิ่ม ${money(result.pointsEarned)} แต้มเรียบร้อย`);
+        document.getElementById('searchPhone').value = result.member.phone;
+        await searchMember();
+      } catch (error) { toast(error.message, true); button.disabled = false; button.textContent = 'ยืนยันรับเงินและเพิ่มแต้ม'; }
+      finally { state.busy = false; }
+    }
+
+    async function reviewRequest(id, action) {
+      const verb = action === 'APPROVE' ? 'อนุมัติ' : 'ปฏิเสธ';
+      if (state.busy || !confirm(`ยืนยัน${verb}คำขอแลกรางวัลนี้?`)) return;
+      state.busy = true;
+      try { await server('reviewRedemption', state.token, id, action); toast(`${verb}คำขอแล้ว`); await refresh(); }
+      catch (error) { toast(error.message, true); }
+      finally { state.busy = false; }
+    }
+
+    init();
+  </script>
+</body>
+</html>
